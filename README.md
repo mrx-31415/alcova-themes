@@ -14,6 +14,11 @@ Without Alcova at hand, fill in [the form](../../issues/new?template=theme.yml) 
 
 ## The themes
 <!-- themes -->
+### Calm Sea
+By mrx-31415
+
+![Calm Sea](pictures/calm-sea.svg)
+
 ### Harbour Lights
 By alcova
 

@@ -2,6 +2,13 @@
  "version": 1,
  "themes": [
   {
+   "id": "calm-sea",
+   "name": "Calm Sea",
+   "by": "mrx-31415",
+   "added": "2026-12-22",
+   "file": "alcova-theme = 1\nname = \"Calm Sea\"\nbased-on = \"lagoon\"\n\n[dark]\nbg = \"#101b22\"\nbg2 = \"#18262f\"\nup = \"#24363f\"\nink = \"#e8f1f2\"\ndim = \"#a3b8be\"\naccent = \"#8fd0c4\"\naccent2 = \"#a9b8f0\"\naccent3 = \"#f0cf9a\"\non = \"#06241f\"\nglass = \"#18262fd9\"\nglow = \"#8fd0c41c\"\n\n[light]\nbg = \"#eff5f4\"\nbg2 = \"#ffffff\"\nup = \"#dbe8e6\"\nink = \"#17292c\"\ndim = \"#506568\"\naccent = \"#1f6b60\"\naccent2 = \"#4a56a6\"\naccent3 = \"#87590f\"\non = \"#ffffff\"\nglass = \"#ffffffe0\"\nglow = \"#1f6b6014\"\n\n[shape]\ncorners = 14\nbackdrop = \"silk\"\n"
+  },
+  {
    "id": "harbour-lights",
    "name": "Harbour Lights",
    "by": "alcova",
