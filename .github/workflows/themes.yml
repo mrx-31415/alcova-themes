@@ -1,0 +1,27 @@
+name: themes
+# What people write is read as text through the API, and never run or put in a command here.
+on:
+  issues: { types: [opened, edited, reopened, labeled] }
+  workflow_dispatch:
+permissions: { contents: write, issues: write }
+concurrency: { group: themes, cancel-in-progress: false }
+jobs:
+  themes:
+    # Its own labels don't start it again.
+    if: github.event.action != 'labeled' || github.event.label.name == 'approved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node tools/bot.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          # Set the repository variable MANUAL to true to add the label "approved" yourself before a theme goes in.
+          MANUAL: ${{ vars.MANUAL }}

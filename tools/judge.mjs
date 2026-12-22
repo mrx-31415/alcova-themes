@@ -1,24 +1,28 @@
-// Decides about one proposal. It only ever reads the proposed file as text; nothing from a proposal is run.
+// Decides about one request. It only ever reads what was sent as text; nothing from it is run.
+import { createHash } from 'node:crypto'
 import { builtIn, check } from './check.mjs'
-const PLACE = /^themes\/([a-z0-9]+(?:-[a-z0-9]+)*)\.toml$/, NAME = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '&.-]{1,39}$/u, MOST = 40
+const NAME = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '&.-]{1,39}$/u, MOST = 40
 const same = s => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
-/** files: [{ path, status, text, type }]; list: what index.json holds now; blocked: words no name may have. */
-export function judge({ files, author, list, blocked = [] }) {
-  const no = (...problems) => ({ ok: false, problems })
-  if (files.length !== 1) return no('A proposal has exactly one theme file, and nothing else.')
-  const f = files[0], slug = PLACE.exec(f.path)?.[1]
-  if (!slug || slug.length > 40) return no('The file goes in `themes/`, named with small letters, numbers and dashes, such as `themes/harbour-lights.toml`.')
-  const had = list.find(t => t.id === slug)
-  if (had && had.by.toLowerCase() !== author.toLowerCase()) return no('A theme with that file name is already here, and only the one who shared it can change it. Pick another file name.')
-  if (f.status === 'removed') return had ? { ok: true, slug, removed: true, name: had.name } : no('That theme is not here.')
-  if (!['added', 'modified'].includes(f.status)) return no('Files can be added, changed or removed, not renamed.')
-  if (f.type !== 'file' || typeof f.text !== 'string') return no('That is not a plain file.')
-  if (!had && list.filter(t => t.by.toLowerCase() === author.toLowerCase()).length >= MOST) return no(`One person can share ${MOST} themes. Remove one first.`)
-  const r = check(f.text)
+/** A file name from a theme's name. One without any plain letters gets a number that stays the same. */
+export const slug = name => name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '') || 't-' + createHash('sha256').update(name.normalize('NFKC')).digest('hex').slice(0, 10)
+/** What a filled-in form asks for, or null when the issue is about something else. */
+export function asked(body) {
+  const text = (body ?? '').replace(/\r\n/g, '\n'), file = /^### Theme file\n+```[a-z]*\n([^]*?)\n```\s*$/m.exec(text), gone = /^### Theme to remove\n+([^\n]+)$/m.exec(text)
+  return file ? { file: file[1] + '\n' } : gone ? { remove: gone[1].trim() } : null
+}
+/** list: what index.json holds now; blocked: words no name may have. */
+export function judge({ want, author, list, blocked = [] }) {
+  const no = (...problems) => ({ ok: false, problems }), mine = t => t.by.toLowerCase() === author.toLowerCase()
+  if (want.remove !== undefined) {
+    const t = list.find(t => same(t.name) === same(want.remove))
+    return !t ? no('There is no theme with that name here.') : !mine(t) ? no('Only the one who shared a theme can remove it.') : { ok: true, id: t.id, name: t.name, removed: true }
+  }
+  const r = check(want.file)
   if (!r.ok) return no(...r.problems)
-  const name = r.theme.name, problems = []
+  const name = r.theme.name, id = slug(name), had = list.find(t => t.id === id || same(t.name) === same(name)), problems = []
   if (!NAME.test(name)) problems.push('The name can have letters, numbers, spaces and \' & . - and is 2 to 40 characters long.')
-  if ([...builtIn, ...list.filter(t => t.id !== slug).map(t => t.name)].some(n => same(n) === same(name))) problems.push('There is already a theme with that name.')
-  if (blocked.some(w => same(name).includes(same(w)) || slug.replace(/-/g, '').includes(same(w)))) problems.push('That name can\'t be used here.')
-  return problems.length ? { ok: false, problems } : { ok: true, slug, name, hard: r.hard, changed: !!had }
+  if (builtIn.some(n => same(n) === same(name)) || (had && !mine(had))) problems.push('There is already a theme with that name. Pick another one.')
+  if (blocked.some(w => same(name).includes(same(w)))) problems.push('That name can\'t be used here.')
+  if (!had && list.filter(mine).length >= MOST) problems.push(`One person can share ${MOST} themes. Remove one first.`)
+  return problems.length ? { ok: false, problems } : { ok: true, id: had?.id ?? id, name, hard: r.hard, changed: !!had }
 }

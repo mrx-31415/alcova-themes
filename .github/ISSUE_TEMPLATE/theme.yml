@@ -1,0 +1,12 @@
+name: Share a theme
+description: Alcova fills this in when you tap Share. Press Create, and a bot adds it within a minute.
+title: "Theme"
+labels: [theme]
+body:
+  - type: textarea
+    id: theme
+    attributes:
+      label: Theme file
+      description: "The whole file. By sharing it you let everyone use, change and pass it on (CC0). To change a theme you shared, share it again under the same name."
+      render: toml
+    validations: { required: true }

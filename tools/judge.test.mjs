@@ -3,38 +3,38 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { judge } from './judge.mjs'
+import { asked, judge, slug } from './judge.mjs'
 import { build } from './list.mjs'
 const file = (name = 'Harbour Lights', more = '') => `alcova-theme = 1\nname = "${name}"\nbased-on = "ember"\n${more}[dark]\naccent = "#7fc8ff"\n`
-const one = (over = {}) => ({ path: 'themes/harbour-lights.toml', status: 'added', type: 'file', text: file(), ...over })
-const ask = (files, more = {}) => judge({ files, author: 'ada', list: [{ id: 'mine', name: 'Mine', by: 'Ada' }, { id: 'other', name: 'Other', by: 'bea' }], blocked: ['official'], ...more })
+const list = [{ id: 'mine', name: 'Mine', by: 'Ada' }, { id: 'other', name: 'Other', by: 'bea' }]
+const ask = (want, more = {}) => judge({ want: typeof want === 'string' ? { file: want } : want, author: 'ada', list, blocked: ['official'], ...more })
+test('a form is read, and other issues are left alone', () => {
+  assert.deepEqual(asked('### Theme file\r\n\r\n```toml\r\nalcova-theme = 1\r\nname = "A"\r\n```'), { file: 'alcova-theme = 1\nname = "A"\n' })
+  assert.deepEqual(asked('### Theme to remove\n\nHarbour Lights'), { remove: 'Harbour Lights' })
+  for (const body of [null, '', 'The page is broken', 'See ### Theme file']) assert.equal(asked(body), null)
+})
 test('a good theme goes in, is changed and is removed by the one who shared it', () => {
-  assert.deepEqual(ask([one()]), { ok: true, slug: 'harbour-lights', name: 'Harbour Lights', hard: [], changed: false })
-  assert.equal(ask([one({ path: 'themes/mine.toml', status: 'modified', text: file('Mine') })]).changed, true)
-  assert.equal(ask([{ path: 'themes/mine.toml', status: 'removed' }]).removed, true)
+  assert.deepEqual(ask(file()), { ok: true, id: 'harbour-lights', name: 'Harbour Lights', hard: [], changed: false })
+  assert.equal(ask(file('Mine')).changed, true)
+  assert.deepEqual(ask({ remove: 'mine' }), { ok: true, id: 'mine', name: 'Mine', removed: true })
 })
 test('nobody changes or removes someone else\'s', () => {
-  for (const status of ['modified', 'added', 'removed']) assert.equal(ask([one({ path: 'themes/other.toml', status })]).ok, false)
-})
-test('nothing but one theme file is let in', () => {
-  for (const path of ['.github/workflows/proposal.yml', 'tools/bot.mjs', 'index.json', 'authors.json', 'themes/../tools/x.toml', 'themes/a/b.toml', 'themes/A.toml', 'themes/a.toml.js', 'themes/-a.toml', `themes/${'a'.repeat(41)}.toml`]) assert.equal(ask([one({ path })]).ok, false, path)
-  assert.equal(ask([one(), one({ path: 'tools/bot.mjs' })]).ok, false)
-  assert.equal(ask([]).ok, false)
-  assert.equal(ask([one({ type: 'symlink' })]).ok, false)
-  assert.equal(ask([one({ text: undefined })]).ok, false)
-  assert.equal(ask([one({ status: 'renamed' })]).ok, false)
+  for (const want of [file('Other'), file('o-t-h-e-r'), { remove: 'Other' }, { remove: 'Nothing' }]) assert.equal(ask(want).ok, false)
 })
 test('files that load something, carry CSS or have unknown settings are refused', () => {
-  for (const more of ['[light]\nbg = "url(https://example.com/a.png)"\n', '[light]\nbg = "#000;}body{display:none"\n', '[shape]\nshadow = 1\n']) assert.equal(ask([one({ text: file('Fine', more) })]).ok, false, more)
+  for (const more of ['[light]\nbg = "url(https://example.com/a.png)"\n', '[light]\nbg = "#000;}body{display:none"\n', '[shape]\nshadow = 1\n', '../../x\n']) assert.equal(ask(file('Fine', more)).ok, false, more)
 })
 test('names are plain, new, and not blocked', () => {
-  for (const name of ['<img src=x>', '[a](http://x)', '@everyone', '# Big', 'x', 'Other', 'o t h e r', 'Night drive', 'The Official One']) assert.equal(ask([one({ text: file(name) })]).ok, false, name)
-  for (const name of ['Älvdröm', 'Rock & roll', '夜の港', "Ada's"]) assert.equal(ask([one({ text: file(name) })]).ok, true, name)
+  for (const name of ['<img src=x>', '[a](http://x)', '@everyone', '# Big', 'x', 'Night drive', 'The Official One', '../../tools/bot']) assert.equal(ask(file(name)).ok, false, name)
+  for (const name of ['Älvdröm', 'Rock & roll', '夜の港', "Ada's"]) assert.equal(ask(file(name)).ok, true, name)
+})
+test('a file name has only small letters, numbers and dashes, whatever the name', () => {
+  for (const name of ['Älvdröm', '夜の港', '../../tools/bot', 'a'.repeat(80), '---', "Ada's  .toml"]) assert.match(slug(name), /^[a-z0-9]+(-[a-z0-9]+)*$/, name)
+  assert.equal(slug('Älvdröm'), 'alvdrom'); assert.notEqual(slug('夜の港'), slug('夜の海'))
 })
 test('one person can\'t fill the list, but can still change theirs', () => {
-  const list = Array.from({ length: 40 }, (_, i) => ({ id: 'a' + i, name: 'Theme ' + i, by: 'ada' }))
-  assert.equal(ask([one()], { list }).ok, false)
-  assert.equal(ask([one({ path: 'themes/a1.toml', status: 'modified' })], { list }).ok, true)
+  const full = Array.from({ length: 40 }, (_, i) => ({ id: 'theme-' + i, name: 'Theme ' + i, by: 'ada' }))
+  assert.equal(ask(file(), { list: full }).ok, false); assert.equal(ask(file('Theme 1'), { list: full }).ok, true)
 })
 test('the list has every theme with who shared it, and leaves a broken one out', () => {
   const root = mkdtempSync(join(tmpdir(), 'themes-')); mkdirSync(root + '/themes')
