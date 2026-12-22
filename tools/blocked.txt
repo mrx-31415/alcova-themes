@@ -1,0 +1,3 @@
+# Words no theme name may have, one a line. Compared without spaces, capitals or dashes.
+alcova
+official
