@@ -19,11 +19,6 @@ By mrx-31415
 
 ![Calm Sea](pictures/calm-sea.svg)
 
-### Harbour Lights
-By alcova
-
-![Harbour Lights](pictures/harbour-lights.svg)
-
 <!-- /themes -->
 
 ---
