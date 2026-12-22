@@ -14,6 +14,13 @@
    "by": "mrx-31415",
    "added": "2026-12-22",
    "file": "alcova-theme = 1\nname = \"Harbour Lights\"\nbased-on = \"nightfall\"\n\n[dark]\nbg = \"#0e1a24\"\nbg2 = \"#152532\"\nup = \"#1f3444\"\nink = \"#eaf2f6\"\ndim = \"#9fb4c0\"\naccent = \"#ffb45e\"\naccent2 = \"#6cc7d9\"\naccent3 = \"#ff8a73\"\non = \"#2a1500\"\nglass = \"#152532d9\"\nglow = \"#ffb45e1f\"\n\n[light]\nbg = \"#eef3f5\"\nbg2 = \"#ffffff\"\nup = \"#dbe5ea\"\nink = \"#14242e\"\ndim = \"#4d626e\"\naccent = \"#9a4d00\"\naccent2 = \"#0c6a7c\"\naccent3 = \"#ab3a24\"\non = \"#ffffff\"\nglass = \"#ffffffe0\"\nglow = \"#ff9a3b1f\"\n\n[shape]\ncorners = 12\nbackdrop = \"bokeh\"\n"
+  },
+  {
+   "id": "official-try",
+   "name": "Official Try",
+   "by": "mrx-31415",
+   "added": "2026-12-22",
+   "file": "alcova-theme = 1\nname = \"Official Try\"\nbased-on = \"alcova\"\n\n[dark]\naccent = \"#7fc8ff\"\n"
   }
  ]
 }

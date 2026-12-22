@@ -1,0 +1,6 @@
+alcova-theme = 1
+name = "Official Try"
+based-on = "alcova"
+
+[dark]
+accent = "#7fc8ff"
