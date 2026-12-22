@@ -3,6 +3,8 @@ name: themes
 on:
   issues: { types: [opened, edited, reopened, labeled] }
   workflow_dispatch:
+  # For anything left behind by a run that was skipped.
+  schedule: [{ cron: '17 * * * *' }]
 permissions: { contents: write, issues: write }
 concurrency: { group: themes, cancel-in-progress: false }
 jobs:
@@ -22,6 +24,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          ISSUE: ${{ github.event.issue.number }}
           # Set the repository variable MANUAL to true to add the label "approved" yourself before a theme goes in.
           MANUAL: ${{ vars.MANUAL }}
