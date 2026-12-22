@@ -1,0 +1,33 @@
+alcova-theme = 1
+name = "Calm Sea"
+based-on = "lagoon"
+
+[dark]
+bg = "#101b22"
+bg2 = "#18262f"
+up = "#24363f"
+ink = "#e8f1f2"
+dim = "#a3b8be"
+accent = "#8fd0c4"
+accent2 = "#a9b8f0"
+accent3 = "#f0cf9a"
+on = "#06241f"
+glass = "#18262fd9"
+glow = "#8fd0c41c"
+
+[light]
+bg = "#eff5f4"
+bg2 = "#ffffff"
+up = "#dbe8e6"
+ink = "#17292c"
+dim = "#506568"
+accent = "#1f6b60"
+accent2 = "#4a56a6"
+accent3 = "#87590f"
+on = "#ffffff"
+glass = "#ffffffe0"
+glow = "#1f6b6014"
+
+[shape]
+corners = 14
+backdrop = "silk"
