@@ -10,12 +10,12 @@ export function asked(body) {
   const text = (body ?? '').replace(/\r\n/g, '\n'), file = /^### Theme file\n+```[a-z]*\n([^]*?)\n```\s*$/m.exec(text), gone = /^### Theme to remove\n+([^\n]+)$/m.exec(text)
   return file ? { file: file[1] + '\n' } : gone ? { remove: gone[1].trim() } : null
 }
-/** list: what index.json holds now; blocked: words no name may have. */
-export function judge({ want, author, list, blocked = [] }) {
+/** list: what index.json holds now; blocked: words no name may have; keeper: the request is from whoever looks after this repo, who may remove any theme. */
+export function judge({ want, author, list, blocked = [], keeper = false }) {
   const no = (...problems) => ({ ok: false, problems }), mine = t => t.by.toLowerCase() === author.toLowerCase()
   if (want.remove !== undefined) {
     const t = list.find(t => same(t.name) === same(want.remove))
-    return !t ? no('There is no theme with that name here.') : !mine(t) ? no('Only the one who shared a theme can remove it.') : { ok: true, id: t.id, name: t.name, removed: true }
+    return !t ? no('There is no theme with that name here.') : !mine(t) && !keeper ? no('Only the one who shared a theme can remove it.') : { ok: true, id: t.id, name: t.name, removed: true }
   }
   const r = check(want.file)
   if (!r.ok) return no(...r.problems)

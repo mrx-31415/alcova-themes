@@ -8,7 +8,7 @@ minute and adds it, or says what to change. You need a GitHub account.
 Without Alcova at hand, fill in [the form](../../issues/new?template=theme.yml) yourself. Alcova's
 [format](https://github.com/mrx-31415/alcova/blob/main/docs/findings.md#19-your-own-theme) is the whole story.
 
-- To change your theme, share it again under the same name. To remove it, use [this form](../../issues/new?template=remove.yml). Only you can.
+- To change your theme, share it again under the same name. To remove it, use [this form](../../issues/new?template=remove.yml). Only you can, and whoever looks after this list.
 - By sharing a theme you let everyone use, change and pass it on ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
 - Something here shouldn't be? [Tell us](../../issues/new).
 

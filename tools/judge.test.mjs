@@ -20,6 +20,7 @@ test('a good theme goes in, is changed and is removed by the one who shared it',
 })
 test('nobody changes or removes someone else\'s', () => {
   for (const want of [file('Other'), file('o-t-h-e-r'), { remove: 'Other' }, { remove: 'Nothing' }]) assert.equal(ask(want).ok, false)
+  assert.equal(ask({ remove: 'Other' }, { keeper: true }).removed, true); assert.equal(ask(file('Other'), { keeper: true }).ok, false)
 })
 test('files that load something, carry CSS or have unknown settings are refused', () => {
   for (const more of ['[light]\nbg = "url(https://example.com/a.png)"\n', '[light]\nbg = "#000;}body{display:none"\n', '[shape]\nshadow = 1\n', '../../x\n']) assert.equal(ask(file('Fine', more)).ok, false, more)
@@ -39,10 +40,11 @@ test('one person can\'t fill the list, but can still change theirs', () => {
 test('the list has every theme with who shared it, and leaves a broken one out', () => {
   const root = mkdtempSync(join(tmpdir(), 'themes-')); mkdirSync(root + '/themes')
   writeFileSync(root + '/themes/harbour.toml', file()); writeFileSync(root + '/themes/broken.toml', 'what'); writeFileSync(root + '/themes/faint.toml', file('Faint') + 'ink = "#222222"\n')
-  writeFileSync(root + '/authors.json', '{"harbour":{"by":"ada","added":"2026-01-02"}}'); writeFileSync(root + '/README.md', 'x\n<!-- themes -->\nold\n<!-- /themes -->\n')
+  writeFileSync(root + '/authors.json', '{"harbour":{"by":"ada","added":"2026-01-02"},"deleted":{"by":"eve","added":"2026-01-02"}}'); writeFileSync(root + '/README.md', 'x\n<!-- themes -->\nold\n<!-- /themes -->\n')
   build(root)
   const { themes } = JSON.parse(readFileSync(root + '/index.json', 'utf8'))
   assert.deepEqual(themes.map(t => [t.id, t.by, !!t.hard]), [['faint', 'alcova', true], ['harbour', 'ada', false]])
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(root + '/authors.json', 'utf8'))), ['harbour'])
   assert.match(readFileSync(root + '/pictures/harbour.svg', 'utf8'), /#7fc8ff/)
   assert.match(readFileSync(root + '/README.md', 'utf8'), /### Harbour Lights\nBy ada/); assert.doesNotMatch(readFileSync(root + '/README.md', 'utf8'), /old/)
 })

@@ -1,5 +1,5 @@
 name: Remove my theme
-description: Only the one who shared a theme can remove it.
+description: For the one who shared it.
 title: "Remove a theme"
 labels: [theme]
 body:

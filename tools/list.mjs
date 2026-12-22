@@ -9,9 +9,12 @@ export function picture({ theme, colours }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 150" role="img" aria-label="${esc(theme.name)}, dark and light">${half(colours.dark, 0)}${half(colours.light, 200)}</svg>\n`
 }
 export function build(root) {
-  const authors = JSON.parse(readFileSync(root + '/authors.json', 'utf8')), themes = [], pictures = root + '/pictures'
+  const authors = JSON.parse(readFileSync(root + '/authors.json', 'utf8')), themes = [], pictures = root + '/pictures', files = readdirSync(root + '/themes').filter(f => f.endsWith('.toml')).sort()
+  // Who shared a theme is forgotten with it, so its name is free again.
+  const here = Object.fromEntries(Object.entries(authors).filter(([id]) => files.includes(id + '.toml')))
+  if (Object.keys(here).length !== Object.keys(authors).length) writeFileSync(root + '/authors.json', JSON.stringify(here, null, 1) + '\n')
   rmSync(pictures, { recursive: true, force: true }); mkdirSync(pictures)
-  for (const f of readdirSync(root + '/themes').filter(f => f.endsWith('.toml')).sort()) {
+  for (const f of files) {
     const id = f.slice(0, -5), file = readFileSync(`${root}/themes/${f}`, 'utf8'), r = check(file)
     // One that an older checker let in stays out of the list instead of stopping it.
     if (!r.ok) { console.warn(f, r.problems); continue }

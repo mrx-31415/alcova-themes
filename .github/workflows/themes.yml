@@ -2,6 +2,7 @@ name: themes
 # What people write is read as text through the API, and never run or put in a command here.
 on:
   issues: { types: [opened, edited, reopened, labeled] }
+  push: { branches: [main], paths: ['themes/**', authors.json] }
   workflow_dispatch:
   # For anything left behind by a run that was skipped.
   schedule: [{ cron: '17 * * * *' }]
