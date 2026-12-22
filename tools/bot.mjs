@@ -5,7 +5,6 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { asked, judge } from './judge.mjs'
 import { build } from './list.mjs'
 const { REPO, MANUAL } = process.env, gh = (...a) => execFileSync('gh', a, { encoding: 'utf8', maxBuffer: 5e7 })
-const blocked = readFileSync('tools/blocked.txt', 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'))
 // All of them, not only the one that started this: runs that wait for each other can be skipped.
 const git = (...a) => execFileSync('git', a, { stdio: 'inherit' })
 /** Commits the folder as it is now, if that is any different. */
@@ -22,8 +21,8 @@ for (const i of open) {
   if (!want) continue
   // An answer carries a mark of what it was about, so the same thing isn't answered twice and a change is never missed.
   const mark = `<!-- seen ${createHash('sha256').update(i.body).digest('hex').slice(0, 16)} -->`
-  if (has('needs a change') && JSON.parse(gh('api', `repos/${REPO}/issues/${n}/comments?per_page=100`)).some(c => c.user.login === 'github-actions[bot]' && c.body.includes(mark))) continue
-  const authors = JSON.parse(readFileSync('authors.json', 'utf8')), r = judge({ want, author: i.user.login, list: JSON.parse(readFileSync('index.json', 'utf8')).themes, blocked, keeper: i.author_association === 'OWNER' })
+  if (has('needs a change') && !has('approved') && JSON.parse(gh('api', `repos/${REPO}/issues/${n}/comments?per_page=100`)).some(c => c.user.login === 'github-actions[bot]' && c.body.includes(mark))) continue
+  const authors = JSON.parse(readFileSync('authors.json', 'utf8')), r = judge({ want, author: i.user.login, list: JSON.parse(readFileSync('index.json', 'utf8')).themes, approved: has('approved'), keeper: i.author_association === 'OWNER' })
   const say = body => gh('issue', 'comment', n, '-R', REPO, '--body', body), label = (...a) => gh('issue', 'edit', n, '-R', REPO, ...a)
   if (!r.ok) {
     say(`Thanks! This isn't ready yet:\n\n${r.problems.map(p => `- ${p.replace(/[<>@`]/g, '')}`).join('\n')}\n\nEdit what you wrote above and it is looked at again.\n${mark}`)
@@ -32,7 +31,7 @@ for (const i of open) {
   if (MANUAL === 'true' && !r.removed && !has('approved')) { if (!has('waiting')) { say('This passes the checks. Someone will have a look and add it.'); label('--add-label', 'waiting') } continue }
   if (has('needs a change')) label('--remove-label', 'needs a change')
   const path = `themes/${r.id}.toml`
-  if (r.removed) { rmSync(path); delete authors[r.id] } else { writeFileSync(path, want.file); authors[r.id] ??= { by: i.user.login, added: new Date().toISOString().slice(0, 10) } }
+  if (r.removed) { rmSync(path); delete authors[r.id] } else { writeFileSync(path, r.file); authors[r.id] ??= { by: i.user.login, added: new Date().toISOString().slice(0, 10) } }
   writeFileSync('authors.json', JSON.stringify(authors, null, 1) + '\n'); build('.')
   after.push({ n, body: r.removed ? `**${r.name}** is removed.` : `**${r.name}** is ${r.changed ? 'changed' : 'in'}. Alcova shows it under More themes within a few minutes.${r.hard.length ? `\n\nSome of it is hard to read, so its card says so:\n${r.hard.map(h => `- ${h}`).join('\n')}` : ''}` })
 }

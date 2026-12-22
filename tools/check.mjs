@@ -346,6 +346,22 @@ function parse(text) {
 		skipped
 	};
 }
+/** Back to a file, for downloading and for the editor, which keeps the file as what it saves. */
+function write(t) {
+	const lines = [
+		`alcova-theme = 1`,
+		`name = "${t.name.replace(/["\\]/g, "")}"`,
+		...t.by ? [`by = "${t.by.replace(/["\\]/g, "")}"`] : [],
+		`based-on = "${t.base}"`
+	];
+	for (const mode of ["dark", "light"]) {
+		const keys = Object.keys(COLOURS).filter((k) => t[mode][k]);
+		if (keys.length) lines.push("", `[${mode}]`, ...keys.map((k) => `${k} = "${t[mode][k]}"`));
+	}
+	const s = Object.entries(t.shape).filter(([, x]) => x !== void 0);
+	if (s.length) lines.push("", "[shape]", ...s.map(([k, x]) => `${k} = ${typeof x === "string" ? `"${x}"` : x}`));
+	return lines.join("\n") + "\n";
+}
 /** Red, green, blue and alpha, 0 to 1. */
 function rgba(hex) {
 	let h = hex.slice(1);
@@ -494,6 +510,11 @@ var palette = (id, mode) => {
 	for (const k of Object.keys(COLOURS)) if (!/^#[0-9a-f]{3,8}$/i.test(out[k] ?? "")) out[k] = "#0000";
 	return out;
 };
+/** The file as Alcova itself writes it: without comments or anything else that isn't the theme. */
+var tidy = (theme) => write({
+	...theme,
+	by: void 0
+});
 var builtIn = THEMES.map((t) => t.name);
 /** The theme, what is wrong with its file, and what is hard to read; with all its colours, for its picture. */
 function check(text) {
@@ -526,4 +547,4 @@ function check(text) {
 		}
 	};
 }
-export { builtIn, check };
+export { builtIn, check, tidy };

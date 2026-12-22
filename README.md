@@ -10,6 +10,7 @@ Without Alcova at hand, fill in [the form](../../issues/new?template=theme.yml) 
 
 - To change your theme, share it again under the same name. To remove it, use [this form](../../issues/new?template=remove.yml). Only you can, and whoever looks after this list.
 - By sharing a theme you let everyone use, change and pass it on ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+- Keep the name friendly: rude ones are turned away. If the bot is wrong about yours, say so and someone will let it through.
 - Something here shouldn't be? [Tell us](../../issues/new).
 
 ## The themes
@@ -28,3 +29,4 @@ By mrx-31415
 
 ---
 A theme is only colours, numbers and words from a short list. It can't load anything or run anything, and the bot checks it with Alcova's own code.
+The words it knows are from [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (CC BY 4.0).

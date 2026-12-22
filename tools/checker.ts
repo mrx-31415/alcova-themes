@@ -1,5 +1,5 @@
 // Bundled into check.mjs by update-checker.sh, from Alcova's own code, so a theme is judged here exactly as it is in the app.
-import { COLOURS, parse, rules, type Mode, type Palette } from 'alcova/custom'
+import { COLOURS, parse, rules, write, type Mode, type Palette } from 'alcova/custom'
 import { THEMES } from 'alcova/themes'
 declare const CSS: string
 const palette = (id: string, mode: Mode): Palette => {
@@ -11,6 +11,8 @@ const palette = (id: string, mode: Mode): Palette => {
   for (const k of Object.keys(COLOURS)) if (!/^#[0-9a-f]{3,8}$/i.test(out[k] ?? '')) out[k] = '#0000'
   return out as Palette
 }
+/** The file as Alcova itself writes it: without comments or anything else that isn't the theme. */
+export const tidy = (theme: Parameters<typeof write>[0]) => write({ ...theme, by: undefined })
 export const builtIn = THEMES.map(t => t.name)
 /** The theme, what is wrong with its file, and what is hard to read; with all its colours, for its picture. */
 export function check(text: string) {

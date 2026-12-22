@@ -1,6 +1,7 @@
 // Decides about one request. It only ever reads what was sent as text; nothing from it is run.
 import { createHash } from 'node:crypto'
-import { builtIn, check } from './check.mjs'
+import { builtIn, check, tidy } from './check.mjs'
+import { rude } from './names.mjs'
 const NAME = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} '&.-]{1,39}$/u, MOST = 40
 const same = s => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 /** A file name from a theme's name. One without any plain letters gets a number that stays the same. */
@@ -10,8 +11,8 @@ export function asked(body) {
   const text = (body ?? '').replace(/\r\n/g, '\n'), file = /^### Theme file\n+```[a-z]*\n([^]*?)\n```\s*$/m.exec(text), gone = /^### Theme to remove\n+([^\n]+)$/m.exec(text)
   return file ? { file: file[1] + '\n' } : gone ? { remove: gone[1].trim() } : null
 }
-/** list: what index.json holds now; blocked: words no name may have; keeper: the request is from whoever looks after this repo, who may remove any theme. */
-export function judge({ want, author, list, blocked = [], keeper = false }) {
+/** list: what index.json holds now; approved: whoever looks after this repo let the name through; keeper: the request is from whoever looks after this repo, who may remove any theme. */
+export function judge({ want, author, list, approved = false, keeper = false }) {
   const no = (...problems) => ({ ok: false, problems }), mine = t => t.by.toLowerCase() === author.toLowerCase()
   if (want.remove !== undefined) {
     const t = list.find(t => same(t.name) === same(want.remove))
@@ -22,7 +23,7 @@ export function judge({ want, author, list, blocked = [], keeper = false }) {
   const name = r.theme.name, id = slug(name), had = list.find(t => t.id === id || same(t.name) === same(name)), problems = []
   if (!NAME.test(name)) problems.push('The name can have letters, numbers, spaces and \' & . - and is 2 to 40 characters long.')
   if (builtIn.some(n => same(n) === same(name)) || (had && !mine(had))) problems.push('There is already a theme with that name. Pick another one.')
-  if (blocked.some(w => same(name).includes(same(w)))) problems.push('That name can\'t be used here.')
+  if (!approved && rude(name)) problems.push('That name can\'t be used here. Pick another one, or say so in a comment if this is a mistake.')
   if (!had && list.filter(mine).length >= MOST) problems.push(`One person can share ${MOST} themes. Remove one first.`)
-  return problems.length ? { ok: false, problems } : { ok: true, id: had?.id ?? id, name, hard: r.hard, changed: !!had }
+  return problems.length ? { ok: false, problems } : { ok: true, id: had?.id ?? id, name, file: tidy(r.theme), hard: r.hard, changed: !!had }
 }

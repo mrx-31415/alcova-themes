@@ -4,17 +4,19 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { asked, judge, slug } from './judge.mjs'
+import { rude } from './names.mjs'
 import { build } from './list.mjs'
 const file = (name = 'Harbour Lights', more = '') => `alcova-theme = 1\nname = "${name}"\nbased-on = "ember"\n${more}[dark]\naccent = "#7fc8ff"\n`
+const tidied = file().replace('[dark]', '\n[dark]')
 const list = [{ id: 'mine', name: 'Mine', by: 'Ada' }, { id: 'other', name: 'Other', by: 'bea' }]
-const ask = (want, more = {}) => judge({ want: typeof want === 'string' ? { file: want } : want, author: 'ada', list, blocked: ['official'], ...more })
+const ask = (want, more = {}) => judge({ want: typeof want === 'string' ? { file: want } : want, author: 'ada', list, ...more })
 test('a form is read, and other issues are left alone', () => {
   assert.deepEqual(asked('### Theme file\r\n\r\n```toml\r\nalcova-theme = 1\r\nname = "A"\r\n```'), { file: 'alcova-theme = 1\nname = "A"\n' })
   assert.deepEqual(asked('### Theme to remove\n\nHarbour Lights'), { remove: 'Harbour Lights' })
   for (const body of [null, '', 'The page is broken', 'See ### Theme file']) assert.equal(asked(body), null)
 })
 test('a good theme goes in, is changed and is removed by the one who shared it', () => {
-  assert.deepEqual(ask(file()), { ok: true, id: 'harbour-lights', name: 'Harbour Lights', hard: [], changed: false })
+  assert.deepEqual(ask(file()), { ok: true, id: 'harbour-lights', name: 'Harbour Lights', file: tidied, hard: [], changed: false })
   assert.equal(ask(file('Mine')).changed, true)
   assert.deepEqual(ask({ remove: 'mine' }), { ok: true, id: 'mine', name: 'Mine', removed: true })
 })
@@ -28,6 +30,19 @@ test('files that load something, carry CSS or have unknown settings are refused'
 test('names are plain, new, and not blocked', () => {
   for (const name of ['<img src=x>', '[a](http://x)', '@everyone', '# Big', 'x', 'Night drive', 'The Official One', '../../tools/bot']) assert.equal(ask(file(name)).ok, false, name)
   for (const name of ['Älvdröm', 'Rock & roll', '夜の港', "Ada's"]) assert.equal(ask(file(name)).ok, true, name)
+})
+test('what goes in is only the theme: no comments, and no other name', () => {
+  assert.equal(ask('# read me\n' + file('Harbour Lights', 'by = "someone"\n') + '# more\n').file, tidied)
+})
+test('rude names are seen through, and ordinary ones are not mistaken for them', () => {
+  // Stands for any word on the list, so none has to be written here.
+  const own = ['zorble']
+  for (const n of ['Zorble', 'My zorble theme', 'z0rble', 'Z o r b l e', 'z.o.r.b.l.e', 'zorrrble', 'Zörble', 'megazorbles']) assert.equal(rude(n, own), true, n)
+  assert.equal(rude('Zоrble', []), true, 'with a Cyrillic letter in it')
+  for (const n of ['Scunthorpe', 'Classic Glass', 'Cockpit', 'Dickens', 'Therapist', 'Night Harbour', 'Sussex', 'Grass & Moss', 'Peacock', 'Assassin', 'Cocktail Hour', 'Basement', '1984', 'Route 66', 'Tokyo Night', 'Älvdröm', '夜の港', 'Полночь', 'Hello Moon', 'Bookkeeper', 'Titanium', 'Passion Fruit', 'Blackcurrant', 'Shiitake', 'A B C']) assert.equal(rude(n), false, n)
+})
+test('a name can be let through by hand', () => {
+  assert.equal(ask(file('The Official One')).ok, false); assert.equal(ask(file('The Official One'), { approved: true }).ok, true)
 })
 test('a file name has only small letters, numbers and dashes, whatever the name', () => {
   for (const name of ['Älvdröm', '夜の港', '../../tools/bot', 'a'.repeat(80), '---', "Ada's  .toml"]) assert.match(slug(name), /^[a-z0-9]+(-[a-z0-9]+)*$/, name)
