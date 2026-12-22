@@ -26,3 +26,4 @@ if (r.removed) delete authors[r.slug]; else authors[r.slug] ??= { by: author, ad
 writeFileSync('/tmp/authors.json', JSON.stringify(authors, null, 1) + '\n')
 say(r.removed ? `**${r.name}** is removed.` : `**${r.name}** is in. It shows under More themes in Alcova within a few minutes.${r.hard.length ? `\n\nSome of it is hard to read, so its card says so:\n${r.hard.map(h => `- ${h}`).join('\n')}` : ''}`)
 writeFileSync(process.env.GITHUB_OUTPUT, 'merged=true\n', { flag: 'a' })
+// a change that must be refused
