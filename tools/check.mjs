@@ -1,3 +1,20 @@
+// src/lib/tune.ts
+/** What a file may say. The amount and shape of one backdrop are kept to what suits it when it is drawn. */
+var RANGES$1 = {
+	draw: [0, 99999],
+	amount: [1, 50],
+	shape: [0, 300],
+	colour: [1, 3],
+	strength: [30, 150],
+	movement: [0, 200]
+};
+/** One setting from a file or from what is stored: the value if it is one, or what it can be. */
+function setting(key, x) {
+	if (key === "mirrored") return typeof x === "boolean" ? { ok: { mirrored: x } } : { needs: "is true or false" };
+	if (!Object.hasOwn(RANGES$1, key)) return null;
+	const [least, most] = RANGES$1[key];
+	return Number.isInteger(x) && x >= least && x <= most ? { ok: { [key]: x } } : { needs: `needs a whole number from ${least} to ${most}` };
+}
 // src/lib/themes.ts
 /** The ready-made themes. Their colours live in themes.css; the first is today's look and the fallback. */
 var THEMES = [
@@ -335,7 +352,8 @@ function parse(text) {
 		"",
 		"dark",
 		"light",
-		"shape"
+		"shape",
+		"backdrop"
 	].includes(s)) skipped.push(`[${s}]`);
 	const palette = (mode) => {
 		const out = {};
@@ -357,6 +375,16 @@ function parse(text) {
 		if (typeof x === "boolean") shape.capitals = x;
 		else problems.push("[shape] capitals is true or false");
 	} else skipped.push(`[shape] ${k}`);
+	let tune = {};
+	for (const [k, x] of Object.entries(v.backdrop ?? {})) {
+		const s = setting(k, x);
+		if (!s) skipped.push(`[backdrop] ${k}`);
+		else if ("ok" in s) tune = {
+			...tune,
+			...s.ok
+		};
+		else problems.push(`[backdrop] ${k} ${s.needs}`);
+	}
 	return problems.length ? {
 		ok: false,
 		problems
@@ -368,7 +396,8 @@ function parse(text) {
 			base,
 			dark,
 			light,
-			shape
+			shape,
+			...Object.keys(tune).length ? { tune } : {}
 		},
 		skipped
 	};
@@ -387,6 +416,8 @@ function write(t) {
 	}
 	const s = Object.entries(t.shape).filter(([, x]) => x !== void 0);
 	if (s.length) lines.push("", "[shape]", ...s.map(([k, x]) => `${k} = ${typeof x === "string" ? `"${x}"` : x}`));
+	const tune = Object.entries(t.tune ?? {}).filter(([, x]) => x !== void 0);
+	if (tune.length) lines.push("", "[backdrop]", ...tune.map(([k, x]) => `${k} = ${x}`));
 	return lines.join("\n") + "\n";
 }
 /** Red, green, blue and alpha, 0 to 1. */
