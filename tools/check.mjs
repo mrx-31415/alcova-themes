@@ -5,7 +5,8 @@ var THEMES = [
 		id: "alcova",
 		name: "Alcova",
 		hint: "Petrol and lilac",
-		cards: "over"
+		cards: "over",
+		backdrop: "arches"
 	},
 	{
 		id: "midnight",
@@ -38,7 +39,7 @@ var THEMES = [
 		name: "Lagoon",
 		hint: "Doki, turquoise",
 		cards: "glass",
-		backdrop: "layers"
+		backdrop: "swell"
 	},
 	{
 		id: "sprout",
@@ -51,13 +52,15 @@ var THEMES = [
 		id: "forest",
 		name: "Forest",
 		hint: "Deep green and moss",
-		cards: "below"
+		cards: "below",
+		backdrop: "ridgelines"
 	},
 	{
 		id: "copper",
 		name: "Copper",
 		hint: "Copper and patina",
-		cards: "below"
+		cards: "below",
+		backdrop: "contours"
 	},
 	{
 		id: "ember",
@@ -82,7 +85,7 @@ var THEMES = [
 		name: "Garnet",
 		hint: "Ruby",
 		cards: "over",
-		backdrop: "facets"
+		backdrop: "prism"
 	},
 	{
 		id: "blossom",
@@ -171,6 +174,30 @@ var BACKDROPS = [
 	{
 		id: "plain",
 		name: "Plain"
+	},
+	{
+		id: "arches",
+		name: "Arches"
+	},
+	{
+		id: "ridgelines",
+		name: "Ridgelines"
+	},
+	{
+		id: "swell",
+		name: "Swell"
+	},
+	{
+		id: "prism",
+		name: "Prism"
+	},
+	{
+		id: "spiral",
+		name: "Spiral"
+	},
+	{
+		id: "contours",
+		name: "Contours"
 	},
 	{
 		id: "gradient",
